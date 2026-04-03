@@ -7,11 +7,10 @@ import { Sparkles, PenLine, Clock } from 'lucide-react';
 import CaptureBar from '@/components/capture/CaptureBar';
 import EntryCard from '@/components/entries/EntryCard';
 import { useEntries } from '@/hooks/useEntries';
-import { supabase } from '@/lib/supabase';
 import type { Context } from '@/types';
 
 export default function HomePage() {
-  const { entries, archiveEntry } = useEntries();
+  const { entries, archiveEntry, fetchEntries } = useEntries();
   const containerRef = useRef<HTMLDivElement>(null);
 
   useGSAP(() => {
@@ -25,12 +24,14 @@ export default function HomePage() {
   }, { scope: containerRef });
 
   const handleSave = async (content: string, context: Context) => {
-    const { error } = await supabase.from('entries').insert({
-      content,
-      context,
-      status: 'raw',
+    const res = await fetch('/api/entries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content, context }),
     });
-    if (error) console.error('Failed to save entry:', error);
+    if (res.ok) {
+      fetchEntries();
+    }
   };
 
   const recentEntries = entries.slice(0, 5);

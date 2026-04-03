@@ -17,6 +17,7 @@ export async function GET(request: Request) {
 
     if (context) query = query.eq('context', context);
     if (status) query = query.eq('status', status);
+    else query = query.neq('status', 'archived');
 
     const { data, error } = await query;
 
@@ -63,6 +64,36 @@ export async function POST(request: Request) {
     console.error('Create entry error:', error);
     return NextResponse.json(
       { error: 'Failed to create entry' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get('id');
+
+    if (!id) {
+      return NextResponse.json({ error: 'ID is required' }, { status: 400 });
+    }
+
+    const body = await request.json();
+    const supabase = createServerClient();
+
+    const { data, error } = await supabase
+      .from('entries')
+      .update(body)
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return NextResponse.json(data);
+  } catch (error) {
+    console.error('Update entry error:', error);
+    return NextResponse.json(
+      { error: 'Failed to update entry' },
       { status: 500 }
     );
   }
