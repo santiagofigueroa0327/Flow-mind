@@ -4,7 +4,6 @@ import { useRef } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import CaptureBar from '@/components/capture/CaptureBar';
-import { supabase } from '@/lib/supabase';
 import type { Context } from '@/types';
 
 export default function CapturePage() {
@@ -20,12 +19,11 @@ export default function CapturePage() {
   }, { scope: containerRef });
 
   const handleSave = async (content: string, context: Context) => {
-    const { error } = await supabase.from('entries').insert({
-      content,
-      context,
-      status: 'raw',
+    await fetch('/api/entries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content, context }),
     });
-    if (error) console.error('Failed to save entry:', error);
   };
 
   return (
